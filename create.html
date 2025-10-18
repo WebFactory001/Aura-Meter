@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Profile - Aura Meter</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="background">
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+    </div>
+
+    <header>
+        <h1>Join Aura Meter</h1>
+        <p class="subtitle">Create your profile and become part of our community</p>
+    </header>
+
+    <main class="container">
+        <!-- Step 1: Guidelines -->
+        <div class="glass-panel" id="guidelinesStep">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <h2>Community Guidelines</h2>
+            </div>
+            
+            <div class="guidelines-content">
+                <div class="guideline-item">
+                    <div class="guideline-icon">✅</div>
+                    <div class="guideline-text">
+                        <strong>Authentic Profiles Only</strong>
+                        <p>Please use your real name and legitimate information. Impersonation or fake identities will not be accepted.</p>
+                    </div>
+                </div>
+                
+                <div class="guideline-item">
+                    <div class="guideline-icon">⏱️</div>
+                    <div class="guideline-text">
+                        <strong>Verification Process</strong>
+                        <p>Profile approval may take up to 24 hours. Our team manually reviews each submission to maintain community quality.</p>
+                    </div>
+                </div>
+                
+                <div class="guideline-item">
+                    <div class="guideline-icon">🚫</div>
+                    <div class="guideline-text">
+                        <strong>Zero Tolerance for Spam</strong>
+                        <p>Spam profiles, inappropriate content, or fraudulent submissions will be permanently rejected and may result in account bans.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-secondary" onclick="window.location.href='index.html'">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </button>
+                <button class="btn-primary" onclick="showProfileForm()">
+                    I Understand & Agree
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Profile Form -->
+        <div class="glass-panel" id="profileFormStep" style="display: none;">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <h2>Create Your Profile</h2>
+            </div>
+
+            <form id="profileForm">
+                <div class="form-group">
+                    <label for="userName">Full Name</label>
+                    <input type="text" id="userName" required placeholder="Enter your real name">
+                    <div class="form-hint">Use your authentic name as it appears officially</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="userInstagram">Instagram Handle</label>
+                    <div class="input-with-prefix">
+                        <span class="input-prefix">@</span>
+                        <input type="text" id="userInstagram" required placeholder="username">
+                    </div>
+                    <div class="form-hint">Your public Instagram profile will be linked</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="userBio">Personal Bio</label>
+                    <textarea id="userBio" required placeholder="Tell us about yourself, your interests, passions, or what makes you unique..." maxlength="200"></textarea>
+                    <div class="char-counter"><span id="charCount">0</span>/200 characters</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Choose Your Vibe Emoji</label>
+                    <div class="emoji-selection">
+                        <div class="emoji-option" data-emoji="🎓">
+                            <div class="emoji-preview">🎓</div>
+                            <span>Student</span>
+                        </div>
+                        <div class="emoji-option" data-emoji="💼">
+                            <div class="emoji-preview">💼</div>
+                            <span>Professional</span>
+                        </div>
+                        <div class="emoji-option" data-emoji="🎨">
+                            <div class="emoji-preview">🎨</div>
+                            <span>Creative</span>
+                        </div>
+                        <div class="emoji-option" data-emoji="⚡">
+                            <div class="emoji-preview">⚡</div>
+                            <span>Energetic</span>
+                        </div>
+                        <div class="emoji-option" data-emoji="🎵">
+                            <div class="emoji-preview">🎵</div>
+                            <span>Musician</span>
+                        </div>
+                        <div class="emoji-option" data-emoji="🔬">
+                            <div class="emoji-preview">🔬</div>
+                            <span>Researcher</span>
+                        </div>
+                        <div class="emoji-option" data-emoji="⚙️">
+                            <div class="emoji-preview">⚙️</div>
+                            <span>Builder</span>
+                        </div>
+                        <div class="emoji-option" data-emoji="😎">
+                            <div class="emoji-preview">😎</div>
+                            <span>Cool</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="selectedEmoji" required>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn-secondary" onclick="showGuidelines()">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Submit Profile <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Step 3: Success Message -->
+        <div class="glass-panel success-panel" id="successStep" style="display: none;">
+            <div class="success-icon">✨</div>
+            <h2>Profile Submitted Successfully!</h2>
+            
+            <div class="success-content">
+                <div class="success-item">
+                    <div class="success-badge">100</div>
+                    <div class="success-text">
+                        <strong>Starting Aura Points</strong>
+                        <p>Every new member begins with 100 aura points as a foundation for their community reputation.</p>
+                    </div>
+                </div>
+                
+                <div class="success-item">
+                    <div class="success-badge">📈</div>
+                    <div class="success-text">
+                        <strong>Dynamic Reputation System</strong>
+                        <p>Your aura score will fluctuate based on community interactions and votes from other members.</p>
+                    </div>
+                </div>
+                
+                <div class="success-item">
+                    <div class="success-badge">⏱️</div>
+                    <div class="success-text">
+                        <strong>Under Review</strong>
+                        <p>Your profile is now pending verification. You'll receive notification once approved and live on the platform.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="window.location.href='index.html'">
+                Return to Home <i class="fas fa-home"></i>
+            </button>
+        </div>
+    </main>
+
+    <footer>
+        <p>A WebFactory production</p>
+    </footer>
+
+    <script>
+        let selectedEmoji = '😎';
+
+        // Show profile form
+        function showProfileForm() {
+            document.getElementById('guidelinesStep').style.display = 'none';
+            document.getElementById('profileFormStep').style.display = 'block';
+        }
+
+        // Show guidelines
+        function showGuidelines() {
+            document.getElementById('profileFormStep').style.display = 'none';
+            document.getElementById('guidelinesStep').style.display = 'block';
+        }
+
+        // Show success message
+        function showSuccess() {
+            document.getElementById('profileFormStep').style.display = 'none';
+            document.getElementById('successStep').style.display = 'block';
+        }
+
+        // Character counter for bio
+        document.getElementById('userBio').addEventListener('input', function() {
+            const count = this.value.length;
+            document.getElementById('charCount').textContent = count;
+        });
+
+        // Emoji selection
+        document.querySelectorAll('.emoji-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                document.querySelectorAll('.emoji-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Update selected emoji
+                selectedEmoji = this.getAttribute('data-emoji');
+                document.getElementById('selectedEmoji').value = selectedEmoji;
+            });
+        });
+
+        // Select default emoji
+        document.querySelector('.emoji-option').click();
+
+        // Form submission
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('userName').value.trim(),
+                instagram: '@' + document.getElementById('userInstagram').value.trim(),
+                bio: document.getElementById('userBio').value.trim(),
+                emoji: selectedEmoji,
+                timestamp: new Date().toLocaleString()
+            };
+
+            // Send email (using mailto as fallback)
+            const subject = 'New Aura Meter Profile Submission';
+            const body = `
+New Profile Submission:
+
+NAME: ${formData.name}
+INSTAGRAM: ${formData.instagram}
+BIO: ${formData.bio}
+EMOJI: ${formData.emoji}
+SUBMITTED: ${formData.timestamp}
+
+---
+
+            `.trim();
+
+            const mailtoLink = `mailto:coachingconnectedu@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoLink;
+
+            // Show success message after a delay
+            setTimeout(showSuccess, 1000);
+        });
+    </script>
+
+    <style>
+        /* Additional styles for create.html */
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .guideline-item, .success-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .guideline-icon, .success-badge {
+            font-size: 1.8rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .guideline-text, .success-text {
+            flex: 1;
+        }
+
+        .guideline-text strong, .success-text strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--accent);
+        }
+
+        .guideline-text p, .success-text p {
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 1.2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(139, 95, 191, 0.3);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-with-prefix {
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix {
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-right: none;
+            border-radius: 12px 0 0 12px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-with-prefix input {
+            border-radius: 0 12px 12px 0;
+            flex: 1;
+        }
+
+        .form-hint {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-top: 0.5rem;
+        }
+
+        .emoji-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .emoji-option {
+            text-align: center;
+            padding: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .emoji-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .emoji-option.selected {
+            border-color: var(--accent);
+            background: rgba(0, 210, 184, 0.1);
+            transform: scale(1.05);
+        }
+
+        .emoji-preview {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 1.2rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 95, 191, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 95, 191, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .success-panel {
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .success-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .guideline-item, .success-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .emoji-selection {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</body>
+</html>

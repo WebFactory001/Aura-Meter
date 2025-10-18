@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Meter - WebFactory</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+    <div class="background">
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+        <div class="liquid-shape"></div>
+    </div>
+
+    <header>
+        <h1>Aura Meter</h1>
+        <p class="subtitle">Find it. Know it. Rate it.</p>
+    </header>
+
+    <main class="container">
+        <div class="main-content">
+            <div class="profile-section">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search profile by name or Instagram...">
+                    <button id="searchBtn">Search</button>
+                </div>
+                
+                <div class="profile-display">
+                    <div class="glass-panel profile-card" id="profileCard">
+                        <div class="emoji-avatar" id="profileEmoji">
+                            👤
+                        </div>
+                        <h2 id="profileName">Profile Name</h2>
+                        <p class="instagram" id="profileInstagram">Instagram: @username</p>
+                        <p class="bio" id="profileBio">Bio will appear here...</p>
+                        
+                        <div class="aura-section">
+                            <div class="aura-points" id="auraPoints">100</div>
+                            
+                            <div id="votingInterface">
+                                <div class="rating-buttons" id="ratingButtons">
+                                    <button class="rate-btn down" data-change="-1">-1</button>
+                                    <button class="rate-btn up" data-change="+1">+1</button>
+                                </div>
+                                <div id="alreadyRated" class="already-rated" style="display: none;">
+                                    ✅ You rated this person
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="browse-controls">
+                        <button id="randomBtn">🎲 Random Profile</button>
+                    </div>
+                </div>
+            </div>
+             
+
+            <div class="sidebar">
+
+               <a href="create.html" class="glass-panel create-btn">
+                    <i class="fas fa-plus-circle"></i> CREATE PROFILE
+                </a>
+
+                <div class="glass-panel">
+                    <h3>🏆 LEADERBOARD</h3>
+                    <div id="leaderboardList">
+                        <div class="profile-item">Loading...</div>
+                    </div>
+                </div>
+
+                <div class="glass-panel">
+                    <h3>🌱 NEWBIES</h3>
+                    <div id="newbiesList">
+                        <div class="profile-item">Loading...</div>
+                    </div>
+                </div>
+
+               
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>A WebFactory production</p>
+    </footer>
+
+    <script>
+        // ==================== FIREBASE CONFIG ====================
+        // 🔥 REPLACE WITH YOUR ACTUAL FIREBASE CONFIG FROM FIREBASE CONSOLE
+        const firebaseConfig = {
+  apiKey: "AIzaSyBXGxTNT7nMUphl7ms1FOuWyFYUud4q_50",
+  authDomain: "aura-meter.firebaseapp.com",
+  projectId: "aura-meter",
+  storageBucket: "aura-meter.firebasestorage.app",
+  messagingSenderId: "1042097017867",
+  appId: "1:1042097017867:web:74abef8ab99e9b1ee0230e"
+};
+       
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // ==================== FIREBASE MANAGER ====================
+        class FirebaseManager {
+            constructor() {
+                this.profilesCollection = db.collection('profiles');
+                this.votesCollection = db.collection('votes');
+            }
+
+            // Get all profiles with real-time updates
+            async getProfilesLive(callback) {
+                return this.profilesCollection.orderBy('aura', 'desc').onSnapshot(snapshot => {
+                    const profiles = [];
+                    snapshot.forEach(doc => {
+                        profiles.push({ id: doc.id, ...doc.data() });
+                    });
+                    callback(profiles);
+                });
+            }
+
+            // Check if user has voted (using browser fingerprint)
+            async hasVoted(profileId) {
+                const voterId = this.getVoterId();
+                const voteDoc = await this.votesCollection.doc(`${profileId}_${voterId}`).get();
+                return voteDoc.exists;
+            }
+
+            // Record vote
+            async recordVote(profileId, change) {
+                const voterId = this.getVoterId();
+                await this.votesCollection.doc(`${profileId}_${voterId}`).set({
+                    profileId: profileId,
+                    voterId: voterId,
+                    vote: change,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            }
+
+            // Update profile aura
+            async updateAura(profileId, change) {
+                const profileRef = this.profilesCollection.doc(profileId);
+                await profileRef.update({
+                    aura: firebase.firestore.FieldValue.increment(change),
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            }
+
+            // Generate unique voter ID (browser fingerprint)
+            getVoterId() {
+                let voterId = localStorage.getItem('auraMeterVoterId');
+                if (!voterId) {
+                    voterId = 'voter_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('auraMeterVoterId', voterId);
+                }
+                return voterId;
+            }
+
+            // Add new profile
+            async addProfile(profileData) {
+                const docRef = await this.profilesCollection.add({
+                    ...profileData,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                return docRef.id;
+            }
+
+            // Check if database is empty and add sample data
+            async initializeSampleData() {
+                const snapshot = await this.profilesCollection.limit(1).get();
+                if (snapshot.empty) {
+                    const sampleProfiles = [
+                       
+                    ];
+
+                    for (const profile of sampleProfiles) {
+                        await this.addProfile(profile);
+                    }
+                    console.log('🎉 Sample data initialized with 100 starting points!');
+                }
+            }
+        }
+
+        // ==================== APP LOGIC ====================
+        const firebaseManager = new FirebaseManager();
+        let profiles = [];
+        let currentProfile = null;
+
+        // DOM Elements
+        const profileName = document.getElementById('profileName');
+        const profileInstagram = document.getElementById('profileInstagram');
+        const profileBio = document.getElementById('profileBio');
+        const profileEmoji = document.getElementById('profileEmoji');
+        const auraPoints = document.getElementById('auraPoints');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const leaderboardList = document.getElementById('leaderboardList');
+        const newbiesList = document.getElementById('newbiesList');
+        const ratingButtons = document.getElementById('ratingButtons');
+        const alreadyRated = document.getElementById('alreadyRated');
+
+        // Initialize the app
+        async function init() {
+            console.log('🚀 Initializing Aura Meter...');
+            
+            // Initialize sample data if needed
+            await firebaseManager.initializeSampleData();
+            
+            // Setup real-time profile listener
+            firebaseManager.getProfilesLive((updatedProfiles) => {
+                profiles = updatedProfiles;
+                console.log(`📊 Live update: ${profiles.length} profiles`);
+                
+                if (profiles.length > 0) {
+                    if (!currentProfile) {
+                        displayRandomProfile();
+                    }
+                    updateLeaderboard();
+                    updateNewbies();
+                }
+            });
+
+            setupEventListeners();
+        }
+
+        function displayRandomProfile() {
+            if (profiles.length === 0) return;
+            const randomIndex = Math.floor(Math.random() * profiles.length);
+            displayProfile(profiles[randomIndex]);
+        }
+
+        async function displayProfile(profile) {
+            currentProfile = profile;
+            profileName.textContent = profile.name;
+            profileInstagram.textContent = `Instagram: ${profile.instagram}`;
+            profileBio.textContent = profile.bio;
+            profileEmoji.textContent = profile.emoji;
+            auraPoints.textContent = profile.aura;
+            
+            // Check voting status
+            const hasVoted = await firebaseManager.hasVoted(profile.id);
+            updateVotingInterface(hasVoted);
+        }
+
+        function updateVotingInterface(hasVoted) {
+            ratingButtons.style.display = hasVoted ? 'none' : 'flex';
+            alreadyRated.style.display = hasVoted ? 'block' : 'none';
+        }
+
+        function updateLeaderboard() {
+            const topProfiles = profiles.slice(0, 5);
+            leaderboardList.innerHTML = topProfiles.map(profile => `
+                <div class="profile-item" onclick="displayProfile(${JSON.stringify(profile).replace(/"/g, '&quot;')})">
+                    <span class="item-emoji">${profile.emoji}</span>
+                    <strong>${profile.name}</strong> - ${profile.aura} 🔥
+                </div>
+            `).join('');
+        }
+
+        function updateNewbies() {
+            const newbieProfiles = [...profiles].sort((a, b) => a.aura - b.aura).slice(0, 5);
+            newbiesList.innerHTML = newbieProfiles.map(profile => `
+                <div class="profile-item" onclick="displayProfile(${JSON.stringify(profile).replace(/"/g, '&quot;')})">
+                    <span class="item-emoji">${profile.emoji}</span>
+                    <strong>${profile.name}</strong> - ${profile.aura} ⭐
+                </div>
+            `).join('');
+        }
+
+        function setupEventListeners() {
+            searchBtn.addEventListener('click', handleSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') handleSearch();
+            });
+            randomBtn.addEventListener('click', displayRandomProfile);
+            
+            document.querySelectorAll('.rate-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const change = parseInt(e.target.dataset.change);
+                    handleVote(change);
+                });
+            });
+        }
+
+        function handleSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            if (!query) return;
+
+            const foundProfile = profiles.find(profile => 
+                profile.name.toLowerCase().includes(query) ||
+                profile.instagram.toLowerCase().includes(query)
+            );
+
+            if (foundProfile) {
+                displayProfile(foundProfile);
+            } else {
+                alert('Profile not found! Try another name or Instagram handle.');
+            }
+            searchInput.value = '';
+        }
+
+        async function handleVote(change) {
+            if (!currentProfile) return;
+            
+            const hasVoted = await firebaseManager.hasVoted(currentProfile.id);
+            if (hasVoted) {
+                alert(`You've already voted for ${currentProfile.name}!`);
+                return;
+            }
+            
+            try {
+                // Record vote and update aura in Firebase
+                await firebaseManager.recordVote(currentProfile.id, change);
+                await firebaseManager.updateAura(currentProfile.id, change);
+                
+                // Update UI
+                updateVotingInterface(true);
+                
+                // Visual feedback
+                auraPoints.style.transform = 'scale(1.3)';
+                setTimeout(() => auraPoints.style.transform = 'scale(1)', 300);
+                
+                console.log(`✅ Voted ${change > 0 ? '+1' : '-1'} for ${currentProfile.name}`);
+            } catch (error) {
+                console.error('❌ Error voting:', error);
+                alert('Error submitting vote. Please try again.');
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
